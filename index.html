@@ -114,10 +114,7 @@ button, input { font-family: inherit; }
 }
 .splash-dur-btn.active { background: #f5b82e; color: #161435; border-color: #f5b82e; }
 @keyframes splashLoad { to { width: 100%; } }
-.splash-skip {
-  background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.3);
-  border-radius: 99px; padding: 6px 18px; font-size: 12px; font-weight: 600; cursor: pointer;
-}
+.splash-skip { margin-top: 12px; background: none; border: none; color: rgba(255,255,255,0.72); font-size: 12px; font-weight: 500; letter-spacing: 0.02em; cursor: pointer; padding: 2px 6px; }
 .splash-skip:hover { background: rgba(255,255,255,0.24); }
 
 /* ================= HEADER ================= */
@@ -552,14 +549,7 @@ footer {
     <p class="splash-credit">Study Companion</p>
     <p class="splash-disc">Unofficial exam preparation tool · Aligned to July 2026 Workbook</p>
     <div class="splash-bar-wrap"><div class="splash-bar" id="splashBar"></div></div>
-    <button type="button" class="splash-skip" id="btnSkipSplash">Tap anywhere to enter →</button>
-    <div class="splash-dur-row" id="splashDurRow">
-      <span class="splash-dur-lbl">Splash:</span>
-      <button type="button" class="splash-dur-btn" data-dur="3">3s</button>
-      <button type="button" class="splash-dur-btn" data-dur="5">5s</button>
-      <button type="button" class="splash-dur-btn" data-dur="8">8s</button>
-      <button type="button" class="splash-dur-btn" data-dur="0">Tap only</button>
-    </div>
+    <button type="button" class="splash-skip" id="btnSkipSplash">Tap anywhere to enter</button>
   </div>
 </div>
 
@@ -1432,7 +1422,7 @@ let revFilter = "all";
 let toastTimer = null;
 
 function defaultStore() {
-  return { seen: {}, wrong: {}, bookmarks: {}, mastery: {}, chTests: {}, primersRead: {}, theme: "light", splashSec: 5 };
+  return { seen: {}, wrong: {}, bookmarks: {}, mastery: {}, chTests: {}, primersRead: {}, theme: "light" };
 }
 function loadStore() {
   try {
@@ -1446,8 +1436,7 @@ function loadStore() {
       mastery: p.mastery || {},
       chTests: p.chTests || {},
       primersRead: p.primersRead || {},
-      theme: p.theme === "dark" ? "dark" : "light",
-      splashSec: [0, 3, 5, 8].includes(Number(p.splashSec)) ? Number(p.splashSec) : 5
+      theme: p.theme === "dark" ? "dark" : "light"
     };
   } catch (e) {
     return defaultStore();
@@ -1509,36 +1498,16 @@ function hideSplash() {
 }
 function startSplashTimer() {
   clearTimeout(splashTimer);
-  const sec = Number(store.splashSec);
   const bar = document.getElementById("splashBar");
-  document.querySelectorAll(".splash-dur-btn").forEach(b => {
-    b.classList.toggle("active", Number(b.dataset.dur) === sec);
-  });
   bar.style.animation = "none";
   void bar.offsetWidth;
-  if (sec > 0) {
-    bar.style.animation = `splashLoad ${sec}s linear forwards`;
-    splashTimer = setTimeout(hideSplash, sec * 1000 + 80);
-  } else {
-    bar.style.width = "100%";
-  }
+  bar.style.animation = "splashLoad 3s linear forwards";
+  splashTimer = setTimeout(hideSplash, 3080);
 }
-document.getElementById("splash").addEventListener("click", e => {
-  if (e.target.closest("#splashDurRow")) return;
-  hideSplash();
-});
+document.getElementById("splash").addEventListener("click", () => hideSplash());
 document.getElementById("btnSkipSplash").addEventListener("click", e => {
   e.stopPropagation();
   hideSplash();
-});
-document.querySelectorAll(".splash-dur-btn").forEach(btn => {
-  btn.addEventListener("click", e => {
-    e.stopPropagation();
-    store.splashSec = Number(btn.dataset.dur);
-    saveStore();
-    startSplashTimer();
-    showToast(store.splashSec === 0 ? "Splash set to tap only" : `Splash timer set to ${store.splashSec}s`);
-  });
 });
 startSplashTimer();
 
