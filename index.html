@@ -576,6 +576,13 @@ footer {
   border: 1px solid var(--border); background: var(--surface-2); color: var(--ink);
   cursor: pointer; white-space: nowrap;
 }
+.audio-skip {
+  font-size: 11px; font-weight: 700; padding: 4px 6px; border-radius: 6px;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--ink);
+  cursor: pointer; white-space: nowrap; line-height: 1; flex-shrink: 0;
+}
+.audio-skip:hover { border-color: var(--royal); color: var(--royal); }
+.audio-skip:active { transform: scale(0.96); }
 .audio-close {
   background: none; border: none; color: var(--muted); font-size: 16px; font-weight: 700;
   cursor: pointer; padding: 2px 6px; line-height: 1;
@@ -907,7 +914,9 @@ body.has-audio-bar { padding-bottom: 108px; }
 <!-- PERSISTENT MINI AUDIO PLAYER (PILOT: CH 1, 5, 6, 7) -->
 <div class="audio-bar hidden" id="audioBar" role="region" aria-label="Chapter Audio Overview Player">
   <div class="audio-top">
+    <button type="button" class="audio-skip" id="audioBack10" title="Back 10 seconds" aria-label="Rewind 10 seconds">↺10</button>
     <button type="button" class="audio-play-btn" id="audioPlayPause" aria-label="Play or pause audio">▶</button>
+    <button type="button" class="audio-skip" id="audioFwd10" title="Forward 10 seconds" aria-label="Forward 10 seconds">10↻</button>
     <div class="audio-info">
       <div class="audio-title" id="audioTitle">Ch 1 · Audio Overview</div>
       <div class="audio-sub" id="audioSub">23:24 · 16.3 MB · Streaming from audio/ch01.m4a</div>
@@ -2548,6 +2557,19 @@ function openAudioGuide(chId) {
       el.pause();
     }
   });
+
+  function skipAudioBy(delta) {
+    if (!activeAudioCh) return;
+    const dur = Number.isFinite(el.duration) && el.duration > 0 ? el.duration : null;
+    let next = (Number.isFinite(el.currentTime) ? el.currentTime : 0) + delta;
+    if (next < 0) next = 0;
+    if (dur !== null && next > dur) next = dur;
+    el.currentTime = next;
+    curEl.textContent = fmtAudioTime(next);
+    if (dur !== null) seekEl.value = ((next / dur) * 100).toFixed(1);
+  }
+  document.getElementById("audioBack10").addEventListener("click", () => skipAudioBy(-10));
+  document.getElementById("audioFwd10").addEventListener("click", () => skipAudioBy(10));
 
   speedBtn.addEventListener("click", () => {
     audioSpeedIdx = (audioSpeedIdx + 1) % AUDIO_SPEEDS.length;
